@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NDOT NEWS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:ROND=0,wght@1,400;1,700&family=DotGothic16&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ─── Design tokens ─────────────────────────────────────────── */
+:root {
+  --accent: #D71921;
+  --bg: #000;
+  --bg2: #0a0a0a;
+  --bg3: #111;
+  --surface: #111;
+  --border: #222;
+  --text: #fff;
+  --text2: #999;
+  --text3: #555;
+  --card-bg: #0f0f0f;
+  --skeleton: #1a1a1a;
+  --skeleton-shine: #222;
+}
+[data-theme="light"] {
+  --bg: #fff;
+  --bg2: #f9f9f9;
+  --bg3: #f2f2f2;
+  --surface: #f5f5f5;
+  --border: #e0e0e0;
+  --text: #000;
+  --text2: #555;
+  --text3: #aaa;
+  --card-bg: #fafafa;
+  --skeleton: #e8e8e8;
+  --skeleton-shine: #f0f0f0;
+}
+
+/* ─── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  overflow-x: hidden;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ─── Typography ────────────────────────────────────────────── */
+.dot-type {
+  font-family: 'Doto', 'DotGothic16', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ─── Layout ────────────────────────────────────────────────── */
+.app { display: flex; height: 100vh; }
+
+/* ─── Desktop sidebar ───────────────────────────────────────── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 0;
+  background: var(--bg);
+}
+.sidebar-brand {
+  padding: 0 24px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.brand-wordmark {
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.brand-dot { color: var(--accent); }
+.sidebar-nav { flex: 1; padding: 20px 0; }
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 24px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text2);
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.sidebar-nav-item:hover { color: var(--text); }
+.sidebar-nav-item.active { color: var(--text); border-left-color: var(--accent); }
+.nav-glyph { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
+.sidebar-footer { padding: 20px 24px; border-top: 1px solid var(--border); }
+.sidebar-footer-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text3);
+  cursor: pointer;
+}
+.sidebar-footer-item:hover { color: var(--text2); }
+
+/* ─── Main area ─────────────────────────────────────────────── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar {
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  gap: 16px;
+  flex-shrink: 0;
+}
+.search-wrap { flex: 1; max-width: 400px; position: relative; }
+.search-wrap input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-wrap input::placeholder { color: var(--text3); }
+.search-wrap input:focus { border-color: var(--text2); }
+.topbar-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+.dark-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+.dark-toggle-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text2);
+}
+.toggle-track {
+  width: 36px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  position: relative;
+  background: var(--bg3);
+  transition: background 0.2s;
+}
+.toggle-track.on { background: var(--accent); border-color: var(--accent); }
+.toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--text2);
+  transition: transform 0.2s, background 0.2s;
+}
+.toggle-track.on .toggle-knob { transform: translateX(18px); background: #fff; }
+.menu-icon { cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.menu-dot-row { display: flex; gap: 3px; }
+.menu-dot { width: 4px; height: 4px; background: var(--text2); }
+
+/* ─── Category tabs ─────────────────────────────────────────── */
+.tabs-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.tab {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  cursor: pointer;
+  color: var(--text3);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  font-family: 'Doto', 'DotGothic16', monospace;
+}
+.tab:hover { color: var(--text2); }
+.tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* ─── Feed area ─────────────────────────────────────────────── */
+.feed-area { flex: 1; overflow-y: auto; padding: 24px 28px; }
+.state-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.state-btn {
+  font-size: 9px;
+  font-family: 'Doto', 'DotGothic16', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.state-btn:hover { color: var(--text2); border-color: var(--text3); }
+.state-btn.active-state { color: var(--text); border-color: var(--text2); }
+
+/* ─── News cards ─────────────────────────────────────────────── */
+#feed { display: flex; flex-direction: column; gap: 1px; }
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+  transition: border-color 0.15s;
+}
+.card:hover { border-color: var(--text3); }
+.card-body { flex: 1; min-width: 0; }
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.source-label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: 'Doto', 'DotGothic16', monospace;
+}
+.accent-dot { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; }
+.ai-tag {
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-family: 'Doto', 'DotGothic16', monospace;
+  text-transform: uppercase;
+  border: 1px solid var(--accent);
+  padding: 1px 5px;
+}
+.card-headline {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 5px;
+}
+.card-snippet {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.card-time {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'Doto', 'DotGothic16', monospace;
+  letter-spacing: 0.06em;
+}
+.bookmark {
+  margin-left: auto;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 14px;
+  transition: color 0.15s;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.bookmark.saved { color: var(--accent); }
+.card-thumb {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--text3);
+  font-family: 'Doto', 'DotGothic16', monospace;
+  letter-spacing: 0.06em;
+}
+
+/* ─── Skeleton ──────────────────────────────────────────────── */
+.skeleton-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  gap: 16px;
+}
+.skeleton-body { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.skel {
+  background: var(--skeleton);
+  position: relative;
+  overflow: hidden;
+}
+.skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent);
+  animation: shimmer 1.4s infinite;
+}
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.skel-meta { height: 10px; width: 40%; }
+.skel-headline { height: 16px; width: 85%; }
+.skel-headline2 { height: 16px; width: 60%; }
+.skel-snippet { height: 11px; width: 100%; }
+.skel-snippet2 { height: 11px; width: 70%; }
+.skel-thumb { width: 72px; height: 72px; flex-shrink: 0; }
+
+/* ─── Empty state ───────────────────────────────────────────── */
+.state-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px;
+  text-align: center;
+  gap: 16px;
+}
+.glyph-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  color: var(--text3);
+  font-size: 24px;
+  font-family: 'Doto', 'DotGothic16', monospace;
+}
+.state-headline {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.state-copy { font-size: 12px; color: var(--text2); max-width: 280px; line-height: 1.6; }
+.cta-btn {
+  font-size: 10px;
+  font-family: 'Doto', 'DotGothic16', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  margin-top: 8px;
+}
+.cta-btn:hover { opacity: 0.85; }
+.cta-btn-secondary {
+  font-size: 10px;
+  font-family: 'Doto', 'DotGothic16', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.cta-btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+
+/* ─── Dot glyph icons ───────────────────────────────────────── */
+.dot-glyph { display: grid; gap: 2px; }
+.dot-glyph-3x3 { grid-template-columns: repeat(3,5px); }
+.dot-glyph-4x4 { grid-template-columns: repeat(4,5px); }
+.dg-dot { width: 5px; height: 5px; }
+.dg-fill { background: var(--text2); }
+.dg-empty { background: transparent; }
+.dg-accent { background: var(--accent); }
+
+/* ─── Mobile ─────────────────────────────────────────────────── */
+.mobile-only { display: none; }
+.mobile-search-bar { display: none; }
+.mobile-nav { display: none; }
+
+@media (max-width: 760px) {
+  .sidebar { display: none; }
+  .desktop-only { display: none; }
+  .mobile-only { display: flex; }
+  .app { flex-direction: column; }
+  .main { flex: 1; overflow: hidden; }
+  .topbar {
+    padding: 0 16px;
+    height: 50px;
+  }
+  .mobile-brand {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mobile-search-bar {
+    display: block;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mobile-search-bar input {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    padding: 8px 12px;
+    outline: none;
+  }
+  .mobile-search-bar input::placeholder { color: var(--text3); }
+  .tabs-bar { padding: 0 16px; }
+  .feed-area { padding: 16px; }
+  .mobile-nav {
+    display: flex;
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+  .mobile-nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    cursor: pointer;
+    border-top: 2px solid transparent;
+    gap: 4px;
+    font-family: 'Doto', 'DotGothic16', monospace;
+  }
+  .mobile-nav-item.active { color: var(--text); border-top-color: var(--accent); }
+  .state-controls { gap: 6px; }
+  .state-btn { font-size: 8px; padding: 4px 8px; }
+  .dark-toggle-label { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ─── Desktop sidebar ─── -->
+  <aside class="sidebar desktop-only">
+    <div class="sidebar-brand">
+      <div class="brand-wordmark dot-type">
+        NDOT<span class="brand-dot">·</span>NEWS
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-nav-item active" data-nav="feed">
+        <span class="nav-glyph">◈</span><span class="dot-type" style="font-size:11px">Feed</span>
+      </div>
+      <div class="sidebar-nav-item" data-nav="discover">
+        <span class="nav-glyph">◎</span><span class="dot-type" style="font-size:11px">Discover</span>
+      </div>
+      <div class="sidebar-nav-item" data-nav="saved">
+        <span class="nav-glyph">◻</span><span class="dot-type" style="font-size:11px">Saved</span>
+      </div>
+      <div class="sidebar-nav-item" data-nav="profile">
+        <span class="nav-glyph">○</span><span class="dot-type" style="font-size:11px">Profile</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-item">
+        <span>⚙</span><span>Settings</span>
+      </div>
+      <div class="sidebar-footer-item">
+        <span>→</span><span>Sign out</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── Main ─── -->
+  <main class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="mobile-brand dot-type mobile-only">NDOT<span class="brand-dot">·</span>NEWS</div>
+      <div class="search-wrap desktop-only">
+        <input type="text" id="desktop-search" placeholder="SEARCH ARTICLES..." aria-label="Search articles">
+      </div>
+      <div class="topbar-right">
+        <div class="dark-toggle" id="dark-toggle" role="button" aria-label="Toggle dark mode" tabindex="0">
+          <span class="dark-toggle-label dot-type">DARK MODE</span>
+          <div class="toggle-track on" id="toggle-track">
+            <div class="toggle-knob"></div>
+          </div>
+        </div>
+        <div class="menu-icon" aria-label="Menu">
+          <div class="menu-dot-row"><div class="menu-dot"></div><div class="menu-dot"></div><div class="menu-dot"></div></div>
+          <div class="menu-dot-row"><div class="menu-dot"></div><div class="menu-dot"></div><div class="menu-dot"></div></div>
+          <div class="menu-dot-row"><div class="menu-dot"></div><div class="menu-dot"></div><div class="menu-dot"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile search bar -->
+    <div class="mobile-search-bar">
+      <input type="text" id="mobile-search" placeholder="SEARCH ARTICLES..." aria-label="Search articles">
+    </div>
+
+    <!-- Category tabs -->
+    <div class="tabs-bar" role="tablist">
+      <div class="tab active dot-type" data-tab="for-you" role="tab">For You</div>
+      <div class="tab dot-type" data-tab="tech" role="tab">Tech</div>
+      <div class="tab dot-type" data-tab="world" role="tab">World</div>
+      <div class="tab dot-type" data-tab="business" role="tab">Business</div>
+      <div class="tab dot-type" data-tab="design" role="tab">Design</div>
+    </div>
+
+    <!-- Feed area -->
+    <div class="feed-area">
+      <!-- Demo state controls -->
+      <div class="state-controls" aria-label="Demo state controls">
+        <button class="state-btn active-state dot-type" data-state="success">▣ Success</button>
+        <button class="state-btn dot-type" data-state="loading">⌛ Loading</button>
+        <button class="state-btn dot-type" data-state="empty">∅ Empty</button>
+        <button class="state-btn dot-type" data-state="error">⚠ Error</button>
+      </div>
+
+      <!-- Feed content -->
+      <div id="feed"></div>
+    </div>
+
+    <!-- Mobile bottom nav -->
+    <nav class="mobile-nav" role="navigation">
+      <div class="mobile-nav-item active dot-type" data-nav="feed">◈ Feed</div>
+      <div class="mobile-nav-item dot-type" data-nav="discover">◎ Discover</div>
+      <div class="mobile-nav-item dot-type" data-nav="saved">◻ Saved</div>
+      <div class="mobile-nav-item dot-type" data-nav="profile">○ Profile</div>
+    </nav>
+
+  </main>
+</div>
+
+<script>
+// ─── Data ───────────────────────────────────────────────────────
+const ARTICLES = [
+  {
+    id: 1, tab: 'for-you',
+    source: 'THE VERGE', ai: true,
+    headline: 'Nothing Phone (3) Leaks Reveal Radical Glyph Overhaul',
+    snippet: 'Early renders suggest Nothing\'s next flagship will feature an expanded dot-matrix glyph system covering the entire rear panel, enabling richer notification patterns.',
+    time: '2H AGO', thumb: 'IMG'
+  },
+  {
+    id: 2, tab: 'tech',
+    source: 'WIRED', ai: true,
+    headline: 'Open-Source AI Models Now Outperform Closed Counterparts on Key Benchmarks',
+    snippet: 'A new wave of openly licensed language models has reached parity with proprietary systems across reasoning, coding, and multimodal tasks.',
+    time: '4H AGO', thumb: 'IMG'
+  },
+  {
+    id: 3, tab: 'for-you',
+    source: 'BLOOMBERG', ai: false,
+    headline: 'Semiconductor Demand Surges as AI Infrastructure Build-Out Accelerates',
+    snippet: 'Global chip makers report record order backlogs as hyperscalers race to expand data-centre capacity ahead of next-generation model deployments.',
+    time: '6H AGO', thumb: 'IMG'
+  },
+  {
+    id: 4, tab: 'design',
+    source: 'DEZEEN', ai: true,
+    headline: 'Dot-Matrix Aesthetics Return as Designers Embrace Retro-Digital Minimalism',
+    snippet: 'From consumer electronics to digital interfaces, the monospaced dot-matrix grid is reshaping how studios approach type, iconography, and spatial rhythm.',
+    time: '8H AGO', thumb: 'IMG'
+  },
+  {
+    id: 5, tab: 'world',
+    source: 'REUTERS', ai: false,
+    headline: 'EU Advances AI Liability Framework as Regulation Race Intensifies',
+    snippet: 'European lawmakers finalised provisions holding deployers of high-risk AI systems accountable for foreseeable harms under the proposed update to the Product Liability Directive.',
+    time: '10H AGO', thumb: 'IMG'
+  },
+  {
+    id: 6, tab: 'business',
+    source: 'FT', ai: true,
+    headline: 'Venture Capital Pivots Toward Infrastructure Plays in Post-LLM Boom',
+    snippet: 'After years of model-layer bets, investors are redirecting capital toward compute, networking, and tooling startups that underpin the broader AI stack.',
+    time: '12H AGO', thumb: 'IMG'
+  },
+  {
+    id: 7, tab: 'tech',
+    source: 'ARS TECHNICA', ai: false,
+    headline: 'Browser Engines Compete on WASM Performance as Web Apps Grow Heavier',
+    snippet: 'The latest benchmarks from the WebAssembly working group show diverging strategies between Chromium and Firefox on memory-constrained execution environments.',
+    time: '14H AGO', thumb: 'IMG'
+  },
+  {
+    id: 8, tab: 'for-you',
+    source: 'MIT TECH REVIEW', ai: true,
+    headline: 'Autonomous Agents Enter Production: Early Enterprise Deployments Show Promise',
+    snippet: 'A cohort of Fortune 500 firms report measurable productivity gains from task-delegating AI agents in software engineering, legal research, and customer operations.',
+    time: '16H AGO', thumb: 'IMG'
+  }
+];
+
+const saved = new Set();
+
+// ─── State & theme ───────────────────────────────────────────────
+let currentState = 'success';
+let currentTab = 'for-you';
+let currentNavItem = 'feed';
+let isDark = true;
+
+function loadTheme() {
+  const stored = localStorage.getItem('ndotnews:theme');
+  if (stored === 'light') { isDark = false; }
+  applyTheme();
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const track = document.getElementById('toggle-track');
+  if (track) { track.classList.toggle('on', isDark); }
+}
+
+// ─── Render feed ─────────────────────────────────────────────────
+function renderFeed() {
+  const el = document.getElementById('feed');
+  if (currentState === 'loading') {
+    el.innerHTML = Array.from({length: 4}, () => `
+      <div class="skeleton-card">
+        <div class="skeleton-body">
+          <div class="skel skel-meta"></div>
+          <div class="skel skel-headline"></div>
+          <div class="skel skel-headline2"></div>
+          <div class="skel skel-snippet"></div>
+          <div class="skel skel-snippet2"></div>
+        </div>
+        <div class="skel skel-thumb"></div>
+      </div>`).join('');
+    return;
+  }
+  if (currentState === 'empty') {
+    el.innerHTML = `
+      <div class="state-panel">
+        <div class="glyph-icon dot-type">∅</div>
+        <div class="state-headline dot-type">NO NEWS YET</div>
+        <p class="state-copy">There are no articles in this category right now. Check back soon or explore another feed.</p>
+        <button class="cta-btn dot-type" onclick="switchTab('for-you')">EXPLORE CATEGORIES</button>
+      </div>`;
+    return;
+  }
+  if (currentState === 'error') {
+    el.innerHTML = `
+      <div class="state-panel">
+        <div class="glyph-icon dot-type">⚠</div>
+        <div class="state-headline dot-type">SOMETHING WENT WRONG</div>
+        <p class="state-copy">We couldn't load the latest news. Please check your connection and try again.</p>
+        <button class="cta-btn dot-type" onclick="triggerRetry()">RETRY</button>
+        <button class="cta-btn-secondary dot-type" id="check-conn-btn" onclick="checkConnection()">CHECK CONNECTION</button>
+      </div>`;
+    return;
+  }
+  // Success
+  const articles = ARTICLES.filter(a => currentTab === 'for-you' || a.tab === currentTab);
+  if (articles.length === 0) {
+    el.innerHTML = `
+      <div class="state-panel">
+        <div class="glyph-icon dot-type">∅</div>
+        <div class="state-headline dot-type">NO NEWS YET</div>
+        <p class="state-copy">No articles in this category yet.</p>
+        <button class="cta-btn dot-type" onclick="switchTab('for-you')">EXPLORE CATEGORIES</button>
+      </div>`;
+    return;
+  }
+  el.innerHTML = articles.map(a => `
+    <div class="card">
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="source-label dot-type">${a.source}</span>
+          ${a.ai ? '<div class="accent-dot"></div><span class="ai-tag">AI CURATED</span>' : ''}
+        </div>
+        <div class="card-headline">${a.headline}</div>
+        <div class="card-snippet">${a.snippet}</div>
+        <div class="card-footer">
+          <span class="card-time dot-type">${a.time}</span>
+          <button class="bookmark ${saved.has(a.id) ? 'saved' : ''}" data-id="${a.id}" aria-label="${saved.has(a.id) ? 'Remove bookmark' : 'Bookmark'}" onclick="toggleSave(${a.id}, this)">
+            ${saved.has(a.id) ? '◆' : '◇'}
+          </button>
+        </div>
+      </div>
+      <div class="card-thumb dot-type">${a.thumb}</div>
+    </div>`).join('');
+}
+
+// ─── Interactions ─────────────────────────────────────────────────
+function setState(s) {
+  currentState = s;
+  document.querySelectorAll('.state-btn').forEach(b => b.classList.toggle('active-state', b.dataset.state === s));
+  if (s === 'loading') {
+    renderFeed();
+    setTimeout(() => { if (currentState === 'loading') { currentState = 'success'; setState('success'); } }, 1600);
+    return;
+  }
+  renderFeed();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  if (currentState !== 'success') { currentState = 'success'; document.querySelector('[data-state="success"]').classList.add('active-state'); }
+  renderFeed();
+}
+
+function toggleSave(id, btn) {
+  if (saved.has(id)) { saved.delete(id); btn.textContent = '◇'; btn.classList.remove('saved'); btn.setAttribute('aria-label','Bookmark'); }
+  else { saved.add(id); btn.textContent = '◆'; btn.classList.add('saved'); btn.setAttribute('aria-label','Remove bookmark'); }
+}
+
+function triggerRetry() {
+  setState('loading');
+}
+
+function checkConnection() {
+  const btn = document.getElementById('check-conn-btn');
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = 'CHECKING...';
+    btn.disabled = true;
+    setTimeout(() => { btn.textContent = 'CONNECTION OK'; btn.style.color = 'var(--accent)'; }, 900);
+  }
+}
+
+function toggleDark() {
+  isDark = !isDark;
+  localStorage.setItem('ndotnews:theme', isDark ? 'dark' : 'light');
+  applyTheme();
+}
+
+function handleSearch(query) {
+  if (!query.trim()) { switchTab(currentTab); return; }
+  const lower = query.toLowerCase();
+  const results = ARTICLES.filter(a => a.headline.toLowerCase().includes(lower) || a.snippet.toLowerCase().includes(lower));
+  const el = document.getElementById('feed');
+  if (results.length === 0) {
+    el.innerHTML = `
+      <div class="state-panel">
+        <div class="glyph-icon dot-type">∅</div>
+        <div class="state-headline dot-type">NO RESULTS</div>
+        <p class="state-copy">No articles matched your search.</p>
+        <button class="cta-btn dot-type" onclick="document.getElementById('desktop-search').value=''; document.getElementById('mobile-search').value=''; switchTab('for-you')">CLEAR SEARCH</button>
+      </div>`;
+    return;
+  }
+  el.innerHTML = results.map(a => `
+    <div class="card">
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="source-label dot-type">${a.source}</span>
+          ${a.ai ? '<div class="accent-dot"></div><span class="ai-tag">AI CURATED</span>' : ''}
+        </div>
+        <div class="card-headline">${a.headline}</div>
+        <div class="card-snippet">${a.snippet}</div>
+        <div class="card-footer">
+          <span class="card-time dot-type">${a.time}</span>
+          <button class="bookmark ${saved.has(a.id) ? 'saved' : ''}" data-id="${a.id}" aria-label="${saved.has(a.id) ? 'Remove bookmark' : 'Bookmark'}" onclick="toggleSave(${a.id}, this)">
+            ${saved.has(a.id) ? '◆' : '◇'}
+          </button>
+        </div>
+      </div>
+      <div class="card-thumb dot-type">${a.thumb}</div>
+    </div>`).join('');
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────
+loadTheme();
+renderFeed();
+
+// Tabs
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => switchTab(t.dataset.tab));
+});
+
+// State buttons
+document.querySelectorAll('.state-btn').forEach(b => {
+  b.addEventListener('click', () => setState(b.dataset.state));
+});
+
+// Dark toggle
+const toggleEl = document.getElementById('dark-toggle');
+if (toggleEl) {
+  toggleEl.addEventListener('click', toggleDark);
+  toggleEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDark(); } });
+}
+
+// Nav items
+document.querySelectorAll('[data-nav]').forEach(n => {
+  n.addEventListener('click', () => {
+    currentNavItem = n.dataset.nav;
+    document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('active', x.dataset.nav === currentNavItem));
+  });
+});
+
+// Search
+const dSearch = document.getElementById('desktop-search');
+const mSearch = document.getElementById('mobile-search');
+function onSearch(e) { handleSearch(e.target.value); }
+if (dSearch) dSearch.addEventListener('input', onSearch);
+if (mSearch) mSearch.addEventListener('input', onSearch);
+</script>
+</body>
+</html>
